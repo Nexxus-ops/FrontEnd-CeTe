@@ -170,7 +170,15 @@
     "ordered": "Ordered",
     "partial": "Partially received",
     "received": "Received",
-    "receiveQuantity": "Quantity to receive"
+    "receiveQuantity": "Quantity to receive",
+    "pendingOnly": "Show orders pending receipt only",
+    "noPending": "No orders are pending receipt.",
+    "receiptSummary": "Received: {quantity} · Pending: {pending}",
+    "receiptSaved": "Receipt saved. Refresh the orders to see the remaining quantity.",
+    "refreshFailed": "Could not refresh the orders. Refresh before recording another receipt.",
+    "refreshOrders": "Refresh orders",
+    "receiptUncertain": "The receipt could not be confirmed. Check the updated order before sending again.",
+    "invalidReceiptQuantity": "Enter a positive quantity that does not exceed the pending amount."
   },
   "team": {
     "title": "Team access",
