@@ -166,6 +166,7 @@ fs.mkdirSync(output, { recursive: true });
     await page.getByLabel('To', {exact:true}).fill(limaDate);
     await page.getByRole('button', {name:'Apply dates',exact:true}).click();
     await page.getByText('Matching sales: 1', {exact:true}).waitFor();
+    await page.locator('.sales-history-table .p-datatable-mask').waitFor({state:'hidden'});
     await page.screenshot({path:path.join(output,'sales-date-filter.png'),fullPage:true});
     await page.setViewportSize({width:390,height:844});
     await page.locator('select').filter({has:page.locator('option[value="es_419"]')}).selectOption('es_419');
@@ -173,6 +174,8 @@ fs.mkdirSync(output, { recursive: true });
     if (!await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)) {
       throw new Error('The sales history page must fit a 390px viewport');
     }
+    const mobileRow = await page.locator('.sales-history-table tbody tr').first().boundingBox();
+    if (!mobileRow || mobileRow.width < 300) throw new Error('Sales rows must use the available mobile width');
     await page.screenshot({path:path.join(output,'sales-date-filter-mobile.png'),fullPage:true});
     const mobileReceipt = page.getByRole('button', {name:/Ver boleta/i});
     const receiptButton = await mobileReceipt.boundingBox();
