@@ -123,9 +123,9 @@ const formatDate = (isoString) => {
       striped-rows
       paginator
       :rows="10"
-      class="shadow-2 border-round-xl overflow-hidden"
+      class="sales-history-table shadow-2 border-round-xl overflow-hidden"
     >
-      <pv-column field="id" :header="t('sales.transaction_no')">
+      <pv-column field="id" :header="t('sales.transaction_no')" body-class="sales-row-reference">
         <template #body="slotProps"
           ><span class="sales-reference text-500 text-sm">{{
             slotProps.data.id
@@ -133,13 +133,20 @@ const formatDate = (isoString) => {
         >
       </pv-column>
       <pv-column field="createdAt" :header="t('sales.date')">
-        <template #body="slotProps">{{
-          formatDate(slotProps.data.createdAt)
-        }}</template>
+        <template #body="slotProps">
+          <span class="sales-mobile-label" aria-hidden="true">{{ t('sales.date') }}</span>
+          {{ formatDate(slotProps.data.createdAt) }}
+        </template>
       </pv-column>
-      <pv-column field="customerName" :header="t('sales.customer')"></pv-column>
+      <pv-column field="customerName" :header="t('sales.customer')">
+        <template #body="slotProps">
+          <span class="sales-mobile-label" aria-hidden="true">{{ t('sales.customer') }}</span>
+          {{ slotProps.data.customerName }}
+        </template>
+      </pv-column>
       <pv-column field="totalAmount" :header="t('sales.total')">
         <template #body="slotProps">
+          <span class="sales-mobile-label" aria-hidden="true">{{ t('sales.total') }}</span>
           <span class="font-bold text-lg text-primary"
             >S/ {{ Number(slotProps.data.totalAmount).toFixed(2) }}</span
           >
@@ -148,6 +155,7 @@ const formatDate = (isoString) => {
 
       <pv-column field="status" :header="t('common.state')">
         <template #body="slotProps">
+          <span class="sales-mobile-label" aria-hidden="true">{{ t('common.state') }}</span>
           <pv-tag
             :severity="
               slotProps.data.status === 'COMPLETED' ? 'success' : 'danger'
@@ -160,7 +168,7 @@ const formatDate = (isoString) => {
           />
         </template>
       </pv-column>
-      <pv-column :header="t('common.actions')">
+      <pv-column :header="t('common.actions')" body-class="sales-row-action-cell">
         <template #body="slotProps">
           <div class="sales-row-actions">
             <pv-button

@@ -174,10 +174,15 @@ fs.mkdirSync(output, { recursive: true });
       throw new Error('The sales history page must fit a 390px viewport');
     }
     await page.screenshot({path:path.join(output,'sales-date-filter-mobile.png'),fullPage:true});
+    const mobileReceipt = page.getByRole('button', {name:/Ver boleta/i});
+    const receiptButton = await mobileReceipt.boundingBox();
+    if (!receiptButton || receiptButton.x < 0 || receiptButton.x + receiptButton.width > 390) {
+      throw new Error('The receipt action must fit the mobile sales row');
+    }
+    await mobileReceipt.click();
+    await page.waitForURL(`**/sales/${dispatchedSaleId}/receipt`);
     await page.locator('select').filter({has:page.locator('option[value="en_US"]')}).selectOption('en_US');
     await page.setViewportSize({width:1440,height:1000});
-    await page.getByRole('button', {name:/View receipt/i}).click();
-    await page.waitForURL(`**/sales/${dispatchedSaleId}/receipt`);
     await page.goto(appUrl+'#/dispatches/new');
     await page.getByLabel("Driver's Name",{exact:true}).fill('UI demonstration driver');
     await page.getByLabel('License Plate',{exact:true}).fill('UI-001');
