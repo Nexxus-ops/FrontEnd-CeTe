@@ -103,10 +103,20 @@ fs.mkdirSync(output, { recursive: true });
     await page.getByLabel('Unit cost (PEN)', {exact:true}).fill('12');
     await page.getByRole('button', {name:'Create purchase order',exact:true}).click();
     await page.getByRole('cell', {name:'Demonstration supplier',exact:true}).waitFor();
+    await page.getByRole('checkbox', {name:'Show orders pending receipt only'}).check();
+    await page.getByLabel('Quantity to receive', {exact:true}).fill('3');
+    await page.getByRole('button', {name:'Receive goods',exact:true}).click();
+    await page.getByRole('alert').getByText('Enter a positive quantity that does not exceed the pending amount.').waitFor();
+    await page.getByRole('cell', {name:'0 / 2',exact:true}).waitFor();
     await page.getByLabel('Quantity to receive', {exact:true}).fill('1');
     await page.getByRole('button', {name:'Receive goods',exact:true}).click();
     await page.getByRole('cell', {name:'1 / 2',exact:true}).waitFor();
+    await page.getByText('Received: 1 · Pending: 1', {exact:true}).waitFor();
+    await page.screenshot({path:path.join(output,'purchases-pending.png'),fullPage:true});
     await page.getByRole('button', {name:'Receive goods',exact:true}).click();
+    await page.getByText('Received: 1 · Pending: 0', {exact:true}).waitFor();
+    await page.getByText('No orders are pending receipt.', {exact:true}).waitFor();
+    await page.getByRole('checkbox', {name:'Show orders pending receipt only'}).uncheck();
     await page.getByRole('cell', {name:'2 / 2',exact:true}).waitFor();
     await page.screenshot({path:path.join(output,'purchases-desktop.png'),fullPage:true});
     await page.goto(appUrl + '#/home');
@@ -141,6 +151,33 @@ fs.mkdirSync(output, { recursive: true });
 
     const originalReceiptUrl=page.url();
     const dispatchedSaleId=originalReceiptUrl.match(/sales\/([^/]+)\/receipt/)[1];
+    const sales = await request('GET', '/sales');
+    const receiptSale = sales.find((sale) => sale.id === dispatchedSaleId);
+    const limaDate = new Intl.DateTimeFormat('sv-SE', {timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(receiptSale.createdAt));
+    await page.goto(appUrl + '#/sales');
+    await page.getByText('Matching sales: 1', {exact:true}).waitFor();
+    await page.getByLabel('From', {exact:true}).fill('2000-01-01');
+    await page.getByLabel('To', {exact:true}).fill('2000-01-01');
+    await page.getByRole('button', {name:'Apply dates',exact:true}).click();
+    await page.getByText('Matching sales: 0', {exact:true}).waitFor();
+    await page.getByRole('button', {name:'Clear dates',exact:true}).click();
+    await page.getByText('Matching sales: 1', {exact:true}).waitFor();
+    await page.getByLabel('From', {exact:true}).fill(limaDate);
+    await page.getByLabel('To', {exact:true}).fill(limaDate);
+    await page.getByRole('button', {name:'Apply dates',exact:true}).click();
+    await page.getByText('Matching sales: 1', {exact:true}).waitFor();
+    await page.screenshot({path:path.join(output,'sales-date-filter.png'),fullPage:true});
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('select').filter({has:page.locator('option[value="es_419"]')}).selectOption('es_419');
+    await page.getByText('Ventas encontradas: 1', {exact:true}).waitFor();
+    if (!await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)) {
+      throw new Error('The sales history page must fit a 390px viewport');
+    }
+    await page.screenshot({path:path.join(output,'sales-date-filter-mobile.png'),fullPage:true});
+    await page.locator('select').filter({has:page.locator('option[value="en_US"]')}).selectOption('en_US');
+    await page.setViewportSize({width:1440,height:1000});
+    await page.getByRole('button', {name:/View receipt/i}).click();
+    await page.waitForURL(`**/sales/${dispatchedSaleId}/receipt`);
     await page.goto(appUrl+'#/dispatches/new');
     await page.getByLabel("Driver's Name",{exact:true}).fill('UI demonstration driver');
     await page.getByLabel('License Plate',{exact:true}).fill('UI-001');
@@ -212,7 +249,7 @@ fs.mkdirSync(output, { recursive: true });
 
     if (failures.length) throw new Error('Browser errors: ' + failures.join('; '));
 
-    console.log('PASS: full browser flow: catalogue create/edit/archive/duplicate, stock entry/exit, employee creation, partial receiving, keyboard POS, historical receipt/print/mobile, dispatch transitions, cancellation, role guards and logout revocation.');
+    console.log('PASS: full browser flow: catalogue, stock, employees, pending receipts, keyboard POS, sales date filters in mobile, historical receipt, dispatches, cancellation, permissions and logout.');
   } catch (error) {
     await page.screenshot({ path: path.join(output, 'failure.png'), fullPage: true });
     console.error((String(error.message)+'; '+failures.join('; ')).replaceAll(password, '[redacted]'));
