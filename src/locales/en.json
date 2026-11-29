@@ -78,6 +78,13 @@
   },
   "sales": {
     "history": "Sales History",
+    "date_from": "From",
+    "date_to": "To",
+    "filter_dates": "Apply dates",
+    "clear_dates": "Clear dates",
+    "date_results": "Matching sales: {count}",
+    "lima_date_note": "Dates are shown in Lima time.",
+    "invalid_date_range": "The start date must be on or before the end date.",
     "new_sale": "New Sale (POS)",
     "transaction_no": "Transaction N°",
     "date": "Date",

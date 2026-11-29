@@ -2,22 +2,54 @@
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { useConfirm } from "primevue/useconfirm";
-import { onMounted, toRefs, ref } from "vue";
+import { onMounted, ref } from "vue";
 import { errorMessage } from "../../../shared/infrastructure/base-api.js";
 import useSalesStore from "../../application/sales.store.js";
 import "../sales-workspace.css";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const confirm = useConfirm();
-const store = useSalesStore();
-const { sales, salesLoaded, errors } = toRefs(store);
-const { fetchSales, cancelSale } = store;
+const { querySales, cancelSale } = useSalesStore();
+const sales = ref([]);
+const from = ref("");
+const to = ref("");
+const firstRow = ref(0);
+const loading = ref(false);
+const historyError = ref("");
 const actionError = ref("");
+let appliedFilters = {};
 
-onMounted(() => {
-  if (!store.salesLoaded) fetchSales();
-});
+async function loadHistory(filters = appliedFilters) {
+  if (loading.value) return;
+  loading.value = true;
+  historyError.value = "";
+  try {
+    sales.value = await querySales(filters);
+    appliedFilters = filters;
+    firstRow.value = 0;
+  } catch (error) {
+    historyError.value = errorMessage(error);
+  } finally {
+    loading.value = false;
+  }
+}
+
+function applyFilters() {
+  if (from.value && to.value && from.value > to.value) {
+    historyError.value = t("sales.invalid_date_range");
+    return;
+  }
+  return loadHistory({ from: from.value || undefined, to: to.value || undefined });
+}
+
+function clearFilters() {
+  from.value = "";
+  to.value = "";
+  return loadHistory({});
+}
+
+onMounted(() => loadHistory());
 
 const navigateToPOS = () => {
   router.push({ name: "sales-pos" });
@@ -37,15 +69,15 @@ const confirmCancel = (sale) => {
         await cancelSale(sale.id);
       } catch (error) {
         actionError.value = errorMessage(error);
-        await fetchSales();
       }
+      await loadHistory();
     },
   });
 };
 
 const formatDate = (isoString) => {
   const date = new Date(isoString);
-  return date.toLocaleString();
+  return date.toLocaleString(locale.value.replace("_", "-"), { timeZone: "America/Lima" });
 };
 </script>
 
@@ -63,12 +95,31 @@ const formatDate = (isoString) => {
       />
     </header>
 
+    <form class="sales-date-filters surface-panel" @submit.prevent="applyFilters">
+      <label>
+        {{ t('sales.date_from') }}
+        <input v-model="from" type="date" :disabled="loading" />
+      </label>
+      <label>
+        {{ t('sales.date_to') }}
+        <input v-model="to" type="date" :disabled="loading" />
+      </label>
+      <div class="sales-filter-actions">
+        <pv-button type="submit" :label="t('sales.filter_dates')" :disabled="loading" />
+        <pv-button type="button" severity="secondary" outlined :label="t('sales.clear_dates')" :disabled="loading" @click="clearFilters" />
+      </div>
+      <p>{{ t('sales.lima_date_note') }}</p>
+    </form>
+    <p v-if="historyError" role="alert" class="error-message">{{ historyError }}</p>
+    <p v-else-if="!loading" role="status">{{ t('sales.date_results', { count: sales.length }) }}</p>
+
     <p v-if="actionError" role="alert" class="error-message">
       {{ actionError }}
     </p>
     <pv-data-table
       :value="sales"
-      :loading="!salesLoaded"
+      :loading="loading"
+      v-model:first="firstRow"
       striped-rows
       paginator
       :rows="10"
