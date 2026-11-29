@@ -15,8 +15,8 @@ export class SalesApi extends BaseApi {
     }
 
     /** Obtiene el historial de ventas */
-    getSales() {
-        return this.#salesEndpoint.getAll();
+    getSales(params) {
+        return this.http.get(salesEndpointPath, { params });
     }
 
     /** Registra una nueva transacción comercial */

@@ -78,6 +78,13 @@
   },
   "sales": {
     "history": "Historial de Ventas",
+    "date_from": "Desde",
+    "date_to": "Hasta",
+    "filter_dates": "Aplicar fechas",
+    "clear_dates": "Limpiar fechas",
+    "date_results": "Ventas encontradas: {count}",
+    "lima_date_note": "Las fechas se muestran en hora de Lima.",
+    "invalid_date_range": "La fecha inicial debe ser anterior o igual a la fecha final.",
     "new_sale": "Nueva Venta (POS)",
     "transaction_no": "N° Transacción",
     "date": "Fecha",
@@ -163,7 +170,15 @@
     "ordered": "Ordenada",
     "partial": "Recepción parcial",
     "received": "Recibida",
-    "receiveQuantity": "Cantidad a recibir"
+    "receiveQuantity": "Cantidad a recibir",
+    "pendingOnly": "Mostrar solo órdenes pendientes de recepción",
+    "noPending": "No hay órdenes pendientes de recepción.",
+    "receiptSummary": "Recibido: {quantity} · Pendiente: {pending}",
+    "receiptSaved": "Recepción guardada. Actualiza las órdenes para consultar el saldo pendiente.",
+    "refreshFailed": "No se pudieron actualizar las órdenes. Actualízalas antes de registrar otra recepción.",
+    "refreshOrders": "Actualizar órdenes",
+    "receiptUncertain": "No se pudo confirmar la recepción. Revisa la orden actualizada antes de volver a enviarla.",
+    "invalidReceiptQuantity": "Ingresa una cantidad positiva que no supere el saldo pendiente."
   },
   "team": {
     "title": "Accesos del equipo",
